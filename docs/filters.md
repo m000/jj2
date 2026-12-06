@@ -1,26 +1,5 @@
 ## Filters
 
-### `docker_link(value, format='{addr}:{port}')`
-
-Given a Docker Link environment variable value, format it into something else.
-
-This first parses a Docker Link value like this:
-
-    DB_PORT=tcp://172.17.0.5:5432
-
-Into a dict:
-
-``` python
-{'proto': 'tcp', 'addr': '172.17.0.5', 'port': '5432'}
-```
-
-And then uses `format` to format it, where the default format is
-'{addr}:{port}'.
-
-More info here: [Docker Links]
-
-[Docker Links]: https://docs.docker.com/userguide/dockerlinks/
-
 ### `env(varname, default=None)`
 
 Use an environment variable's value inside your template.

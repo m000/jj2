@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from helpers import cases
+from helpers import EXIT_ERROR, cases
 
 
 @pytest.fixture
@@ -39,3 +39,13 @@ def test_sh_which(render, tmp_path):
     tool.chmod(0o755)
     template = '{{ "mytool"|sh_which }}|{{ "missing"|sh_which }}'
     assert render(template, env={'PATH': str(bin_dir)}) == f'{tool}|None'
+
+
+@pytest.mark.parametrize('name', ['docker_link'])
+def test_removed_filter(jj2, tmp_path, name):
+    """A removed filter is an error, with its name."""
+    (tmp_path / 'template.j2').write_text(f'{{{{ value|{name} }}}}')
+    (tmp_path / 'data.json').write_text('{"value": "tcp://172.17.0.5:5432"}')
+    result = jj2('template.j2', 'data.json')
+    assert result.exit_code == EXIT_ERROR
+    assert f"No filter named '{name}'" in result.stderr

@@ -1,51 +1,10 @@
 """Additional Jinja2 filters"""
 
 import os
-import re
 from shlex import quote as sh_quote
 from shutil import which
 
-from jinja2 import is_undefined, pass_context
-
-
-def docker_link(value, fmt='{addr}:{port}'):
-    """Given a Docker Link environment variable value, format it into something else.
-        XXX: The name of the filter is not very informative. This is actually a partial URI parser.
-
-    This first parses a Docker Link value like this:
-
-        DB_PORT=tcp://172.17.0.5:5432
-
-    Into a dict:
-
-    ```python
-    {
-      'proto': 'tcp',
-      'addr': '172.17.0.5',
-      'port': '5432'
-    }
-    ```
-
-    And then uses `fmt` to format it, where the default format is '{addr}:{port}'.
-
-    More info here: [Docker Links](https://docs.docker.com/userguide/dockerlinks/)
-
-    :param value: Docker link (from an environment variable)
-    :param fmt: The format to apply. Supported placeholders: `{proto}`, `{addr}`, `{port}`
-    :return: Formatted string
-    """
-    # pass undefined values on down the pipeline
-    if is_undefined(value):
-        return value
-
-    # Parse the value
-    m = re.match(r'(?P<proto>.+)://' r'(?P<addr>.+):' r'(?P<port>.+)$', value)
-    if not m:
-        raise ValueError(f'The provided value does not seems to be a Docker link: {value}')
-    d = m.groupdict()
-
-    # Format
-    return fmt.format(**d)
+from jinja2 import pass_context
 
 
 def env(varname, default=None):
@@ -160,7 +119,6 @@ EXTRA_FILTERS = {
     'ifelse': lambda t, truev, falsev: truev if t else falsev,
     'onoff': lambda t: 'on' if t else 'off',
     'yesno': lambda t: 'yes' if t else 'no',
-    'docker_link': docker_link,
     'env': env,
     'align_suffix': align_suffix,
     'ctxlookup': ctxlookup,
