@@ -90,7 +90,7 @@ def render_command(argv):
         default='strict',
         dest='undefined',
         choices=Jinja2TemplateRenderer.UNDEFINED,
-        help='Set the Jinja2 beahaviour for undefined variables.)',
+        help='What Jinja2 does with undefined variables.',
     )
     p_input.add_argument(
         '-I', '--ignore-missing', action='store_true', help='Ignore any missing data files.'
