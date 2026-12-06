@@ -70,9 +70,11 @@ $ jj2 config.j2 config.json -o config
 $ wget -O - http://example.com/config.yml | jj2 config.j2 :yaml
 ```
 
-For more examples, see [docs/examples.md].
+For more examples, see [docs/examples.md]. For recipes for common tasks, see
+[docs/howto.md].
 
 [docs/examples.md]: https://github.com/m000/jj2/blob/master/docs/examples.md
+[docs/howto.md]: https://github.com/m000/jj2/blob/master/docs/howto.md
 
 ## Context data
 
