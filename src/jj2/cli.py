@@ -30,6 +30,11 @@ UNEXPECTED_ERROR = (
 )
 
 
+def comma_list(value):
+    """Splits an option value at commas: 'a.py,b.py' -> ['a.py', 'b.py']."""
+    return [item for item in value.split(',') if item]
+
+
 def render_command(argv):
     """Pure render command
     :param argv: Command-line arguments
@@ -99,21 +104,28 @@ def render_command(argv):
         help='Do not compact space around Jinja2 blocks.',
     )
     ### customization ###############################################
+    # NB: Each option takes one argument, a comma-separated list, so that it never
+    #   takes the template and data that follow it. action='extend' collects the
+    #   lists of repeated options into one list.
     p_custom.add_argument(
         '--filters',
-        nargs='+',
+        type=comma_list,
+        action='extend',
         default=[],
-        metavar='python-file',
+        metavar='python-file[,...]',
         dest='filters',
-        help='Load the top-level functions from the specified file(s) as Jinja2 filters.',
+        help='Load the top-level functions of Python files as Jinja2 filters. '
+        'Give a comma-separated list, or repeat the option.',
     )
     p_custom.add_argument(
         '--tests',
-        nargs='+',
+        type=comma_list,
+        action='extend',
         default=[],
-        metavar='python-file',
+        metavar='python-file[,...]',
         dest='tests',
-        help='Load the top-level functions from the specified file(s) as Jinja2 tests.',
+        help='Load the top-level functions of Python files as Jinja2 tests. '
+        'Give a comma-separated list, or repeat the option.',
     )
     p_custom.add_argument(
         '--customize',

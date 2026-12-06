@@ -193,21 +193,16 @@ Options:
 - `-U MODE`, `--undefined MODE`: what jj2 does with undefined variables:
   `strict` (the default), `normal` or `debug`. Refer to the [Jinja2 docs].
 - `--no-compact`: keep the whitespace around Jinja2 blocks.
-- `--filters filters.py ...`: load the top-level functions of one or more Python
-  files as Jinja2 filters.
-- `--tests tests.py ...`: load the top-level functions of one or more Python
-  files as Jinja2 tests.
+- `--filters a.py,b.py`: load the top-level functions of Python files as Jinja2
+  filters. Give a comma-separated list, or give the option more times.
+- `--tests a.py,b.py`: load the top-level functions of Python files as Jinja2
+  tests. Give a comma-separated list, or give the option more times.
 - `--customize custom.py`: load hooks from a Python file. The hooks change how
   jj2 sets up Jinja2. Use this option only if the other options are not
   sufficient. Refer to [Advanced customization].
 - `-v`, `--verbose`: show more messages. Give the option more times for more
   messages.
 - `-V`, `--version`: show the versions of jj2 and Jinja2.
-
-> [!NOTE]
-> `--filters` and `--tests` take all the arguments that follow them. This
-> includes the template and the data. Put these options after the template and
-> the data, or write them as `--filters=filters.py`.
 
 To use the environment variables as data, use the `ENV` format. `:ENV` puts them
 at the top level, and `env=:ENV` puts them under `env`.

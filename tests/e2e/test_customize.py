@@ -12,14 +12,32 @@ def render(jj2, resources, tmp_path):
 
     def run(option, resource, template):
         (tmp_path / 'template.j2').write_text(template)
-        # With `=`, the option takes one file and leaves the positionals alone.
-        return jj2('template.j2', 'data.json', f'{option}={resources / resource}').stdout
+        # The option comes before the positionals, where it must not take them.
+        return jj2(option, str(resources / resource), 'template.j2', 'data.json').stdout
 
     return run
 
 
 def test_filters(render):
     assert render('--filters', 'custom_filters.py', '{{ a|parentheses }}') == '(1)'
+
+
+@pytest.mark.parametrize(
+    'options',
+    cases(
+        comma_list=['--filters', '{a},{b}'],
+        repeated=['--filters', '{a}', '--filters', '{b}'],
+        equals_sign=['--filters={a}', '--filters={b}'],
+    ),
+)
+def test_filters_several_files(jj2, resources, tmp_path, options):
+    """Several filter files: as a comma-separated list, or with the option repeated."""
+    (tmp_path / 'brackets.py').write_text("def brackets(t):\n    return '[' + t + ']'\n")
+    (tmp_path / 'template.j2').write_text('{{ a|parentheses|brackets }}')
+    (tmp_path / 'data.json').write_text('{"a": "1"}')
+    files = {'a': resources / 'custom_filters.py', 'b': tmp_path / 'brackets.py'}
+    options = [option.format(**files) for option in options]
+    assert jj2(*options, 'template.j2', 'data.json').stdout == '[(1)]'
 
 
 def test_tests(render):
