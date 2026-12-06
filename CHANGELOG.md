@@ -1,3 +1,14 @@
+## Unreleased
+* Change: jj2 imports PyYAML only for YAML data. Other runs start about
+  8 ms faster (78 ms instead of 86 ms).
+* New: `sh_dquote` filter: double quotes for the shell, which keep `$VAR`
+  expansion (`export GOPATH={{ path | sh_dquote }}`).
+* Fix: A second data spec that reads stdin is a usage error. Before, it got
+  no data: for JSON, a confusing parse error; for YAML, no error at all.
+* Fix: Ctrl-C and a closed pipe (`jj2 ... | head -1`) end jj2 without a
+  traceback. Ctrl-C ends it by SIGINT, so a shell loop stops too; a closed
+  pipe exits with 141, as for SIGPIPE.
+
 ## 0.7.0 (2026-12-06)
 * Change: YAML data is loaded with PyYAML's SafeLoader. `!!python/` tags are
   an error.
