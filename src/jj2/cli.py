@@ -1,5 +1,7 @@
 import argparse
 import logging
+import os
+import signal
 import sys
 import traceback
 from functools import reduce
@@ -205,12 +207,44 @@ def render_command(argv):
     return result
 
 
+def write_stdout(output):
+    """Writes the output to stdout, and returns the exit code."""
+    outstream = getattr(sys.stdout, 'buffer', sys.stdout)
+    try:
+        outstream.write(output)
+        outstream.flush()
+    except BrokenPipeError:
+        # NB: The reader closed the pipe, as `head` does. Python flushes stdout again
+        #   on exit, which would fail and print an error, so stdout is pointed to
+        #   /dev/null first. The exit code is the one a shell shows for SIGPIPE.
+        #   See: https://docs.python.org/3/library/signal.html#note-on-sigpipe
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+        return 128 + signal.SIGPIPE
+    return 0
+
+
+def exit_by_sigint():
+    """Ends jj2 by SIGINT, as an uncaught KeyboardInterrupt would, but quietly."""
+    # NB: A shell stops a script or a loop on Ctrl-C only if the command was ended by
+    #   SIGINT. An exit code of 130 tells the shell that the command handled Ctrl-C
+    #   itself, and the loop goes on. So the default handler is restored and the
+    #   signal sent again. On Windows, os.kill() ends the process with any signal,
+    #   so 130 is returned there.
+    #   See: https://www.cons.org/cracauer/sigint.html
+    if sys.platform != 'win32':
+        signal.signal(signal.SIGINT, signal.SIG_DFL)
+        os.kill(os.getpid(), signal.SIGINT)
+    return 128 + signal.SIGINT  # pragma: nocover
+
+
 def render():
     """CLI entry point for rendering templates."""
     # NB: argparse ends the run with SystemExit for -h, --version (code 0) and
     #   usage errors (code 2). It is not caught, so the code reaches the shell.
     try:
         output = render_command(sys.argv)
+    except KeyboardInterrupt:
+        return exit_by_sigint()
     except Exception as e:
         if (message := error_message(e)) is None:
             traceback.print_exc()
@@ -219,6 +253,7 @@ def render():
         logging.debug('Traceback of the error:', exc_info=True)
         print(f'jj2: error: {message}', file=sys.stderr)
         return 1
-    outstream = getattr(sys.stdout, 'buffer', sys.stdout)
-    outstream.write(output)
-    return 0
+    try:
+        return write_stdout(output)
+    except KeyboardInterrupt:
+        return exit_by_sigint()
