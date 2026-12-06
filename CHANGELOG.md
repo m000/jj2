@@ -1,3 +1,21 @@
+## 0.7.0 (2026-12-06)
+* Change: YAML data is loaded with PyYAML's SafeLoader. `!!python/` tags are
+  an error.
+* Fix: `--fallback-format` accepts `yml`, as data specs do.
+* Change: `--filters` and `--tests` take a comma-separated list of files
+  (`--filters a.py,b.py`), and can be repeated. They no longer take the
+  template and data files that follow them. `--filters a.py b.py` no longer
+  works.
+* Change: The `i18n` extension is no longer enabled by default; jj2 never
+  installed translations for it. A `--customize` file can enable it.
+* Change: Removed the `docker_link` filter, for Docker's legacy links.
+* Change: Replaced the `ifelse`, `onoff` and `yesno` filters with `ternary`:
+  `x|ternary("on", "off")`, or an inline condition. See `docs/howto.md`.
+* Change: Included, imported and extended templates are found in the directory
+  of the main template, not in the current directory. `-T DIR`
+  (`--template-dir`) adds directories before it; `-T .` adds the current
+  directory.
+
 ## 0.7.0b1 (2026-12-06)
 * Project renamed to jj2: the package on PyPI, the Python package and the
   GitHub repository. jj2cli 0.6.0b2 is a transitional package that installs
