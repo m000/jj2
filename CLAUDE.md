@@ -86,8 +86,10 @@ the log free of one commit per entry.
 
 - Keep the floating commit last on the branch. Fold each new entry into it with
   `git commit --fixup` and `git rebase --autosquash`, and move it after new commits.
-- At a release, replace `## Unreleased` with the version and date. The commit is then
-  frozen, and the next entry starts a new floating commit.
+- At a release, the floating commit becomes the release commit: replace `## Unreleased`
+  with the version and date, set the version with `uv version`, and change the subject to
+  `packaging: Released <version>.` Tag that commit. The next entry starts a new floating
+  commit.
 
 ### Branches
 
