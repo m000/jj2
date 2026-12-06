@@ -7,7 +7,7 @@ import jinja2
 import jinja2.loaders
 import jinja2.meta
 
-from . import filters
+from . import builtins
 from .defaults import JINJA2_ENABLED_EXTENSIONS
 
 
@@ -76,7 +76,7 @@ class Jinja2TemplateRenderer:
 
         # Environment
         self._env = jinja2.Environment(**j2_env_params)
-        self._env.globals.update({'env': filters.env})
+        self._env.globals.update(builtins.GLOBALS)
 
     def register_filters(self, filters):
         self._env.filters.update(filters)

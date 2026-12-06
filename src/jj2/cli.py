@@ -9,7 +9,7 @@ import jinja2
 import jinja2.loaders
 import jinja2.meta
 
-from . import __version__, filters, parsers
+from . import __version__, builtins, parsers
 from .context import dict_squash
 from .customize import CustomizationModule
 from .defaults import CONTEXT_FORMATS
@@ -181,7 +181,8 @@ def render_command(argv):
     customize.j2_environment(renderer._env)  # pylint: disable=protected-access
 
     # Filters, Tests
-    renderer.register_filters(filters.EXTRA_FILTERS)
+    renderer.register_filters(builtins.FILTERS)
+    renderer.register_tests(builtins.TESTS)
     for fname in args.filters:
         renderer.import_filters(fname)
     for fname in args.tests:
