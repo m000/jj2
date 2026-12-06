@@ -63,6 +63,16 @@ def render_command(argv):
     ### input options ###############################################
     p_input.add_argument('template', help='Template file to process.')
     p_input.add_argument(
+        '-T',
+        '--template-dir',
+        action='append',
+        default=[],
+        metavar='DIR',
+        dest='template_dirs',
+        help='Look for included templates in DIR, before the directory of the template. '
+        'Repeat the option for more directories, in order.',
+    )
+    p_input.add_argument(
         'data',
         nargs='+',
         default=[],
@@ -162,7 +172,8 @@ def render_command(argv):
 
     # Renderer
     renderer = Jinja2TemplateRenderer(
-        Path.cwd(),
+        args.template,
+        args.template_dirs,
         args.undefined,
         args.no_compact,
         j2_env_params=customize.j2_environment_params(),

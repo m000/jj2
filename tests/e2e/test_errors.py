@@ -15,7 +15,7 @@ def files(tmp_path):
     (tmp_path / 'undef.j2').write_text('line1\n{{ missing }}\n')
     (tmp_path / 'div.j2').write_text('{{ 1 / 0 }}')
     (tmp_path / 'sub').mkdir()
-    (tmp_path / 'sub' / 'inc.j2').write_text('x\n{% include "sub/part.j2" %}\n')
+    (tmp_path / 'sub' / 'inc.j2').write_text('x\n{% include "part.j2" %}\n')
     (tmp_path / 'sub' / 'part.j2').write_text('a\nb\n{{ missing }}\n')
     (tmp_path / 'ok.json').write_text('{"name": "x"}')
     (tmp_path / 'bad.json').write_text('{"name": "x",}')

@@ -1,6 +1,5 @@
 import importlib.util
 import inspect
-import logging
 import sys
 from pathlib import Path
 
@@ -27,27 +26,31 @@ def load_python_file(path, name):
     return module
 
 
-class FilePathLoader(jinja2.BaseLoader):
-    """Custom Jinja2 template loader which just loads a single template file"""
+class TemplateLoader(jinja2.BaseLoader):
+    """Loads the main template from its path, and the templates it includes, imports or
+    extends from the search path: the template directories, then the directory of the
+    main template.
+    """
 
-    def __init__(self, cwd, encoding='utf-8'):
-        self.cwd = cwd
+    def __init__(self, main, template_dirs=(), encoding='utf-8'):
+        self.main = main
         self.encoding = encoding
+        # NB: FileSystemLoader looks up a name in each directory of its search path, in
+        #   order, and rejects names that leave the directory (../).
+        self.search = jinja2.FileSystemLoader(
+            [*template_dirs, Path(main).parent], encoding=encoding
+        )
 
     def get_source(self, environment, template):
-        # Path
-        filename = str(Path(self.cwd) / template)
-        logging.debug('TEMPLATE_PATH %s', filename)
-
-        # Read
-        try:
-            contents = Path(template).read_text(encoding=self.encoding)
-        except OSError as e:
-            raise jinja2.TemplateNotFound(template) from e
-
-        # Finish
-        uptodate = lambda: False
-        return contents, filename, uptodate
+        # The main template is the file given, even if a template directory has a file
+        # with the same name.
+        if template == self.main:
+            try:
+                contents = Path(template).read_text(encoding=self.encoding)
+            except OSError as e:
+                raise jinja2.TemplateNotFound(template) from e
+            return contents, template, lambda: False
+        return self.search.get_source(environment, template)
 
 
 class Jinja2TemplateRenderer:
@@ -59,7 +62,9 @@ class Jinja2TemplateRenderer:
         'debug': jinja2.DebugUndefined,  # return the debug info when printed
     }
 
-    def __init__(self, cwd, undefined='strict', no_compact=False, j2_env_params=None):
+    def __init__(
+        self, template, template_dirs=(), undefined='strict', no_compact=False, j2_env_params=None
+    ):
         # Custom env params
         j2_env_params = j2_env_params if j2_env_params is not None else {}
         j2_env_params.setdefault('keep_trailing_newline', True)
@@ -67,7 +72,7 @@ class Jinja2TemplateRenderer:
         j2_env_params.setdefault('trim_blocks', not no_compact)
         j2_env_params.setdefault('lstrip_blocks', not no_compact)
         j2_env_params.setdefault('extensions', JINJA2_ENABLED_EXTENSIONS)
-        j2_env_params.setdefault('loader', FilePathLoader(cwd))
+        j2_env_params.setdefault('loader', TemplateLoader(template, template_dirs))
 
         # Environment
         self._env = jinja2.Environment(**j2_env_params)

@@ -188,6 +188,9 @@ Options:
 
 - `-f FORMAT`, `--fallback-format FORMAT`: the format of data that has no format
   in its data spec and no known file extension. The default is `ini`.
+- `-T DIR`, `--template-dir DIR`: look for the templates that a template
+  includes, imports or extends in `DIR`. Give the option more times for more
+  directories. Refer to [Template search].
 - `-I`, `--ignore-missing`: ignore data files that do not exist. Without this
   option, jj2 stops with an error.
 - `-o outfile`: write the result to a file. Without this option, jj2 writes to
@@ -206,15 +209,33 @@ Options:
   messages.
 - `-V`, `--version`: show the versions of jj2 and Jinja2.
 
+[Loading data as a context subtree]: #loading-data-as-a-context-subtree
+[Template search]: #template-search
+[Jinja2 docs]: https://jinja.palletsprojects.com/en/stable/api/#undefined-types
+[Advanced customization]: #advanced-customization
+
+### Template search
+
+jj2 looks for the templates that a template includes, imports or extends in this
+order:
+
+1.  The `-T` directories, in the order of the options.
+2.  The directory of the main template.
+
+A file in a `-T` directory thus replaces the file with the same name next to the
+template. To prevent this by accident, put libraries of templates in
+subdirectories, for example `{% include "tools/vim.j2" %}`. jj2 does not look in
+the current directory; to add it, use `-T .`.
+
+The main template is always the file on the command line.
+
+### Environment variables
+
 To use the environment variables as data, use the `ENV` format. `:ENV` puts them
 at the top level, and `env=:ENV` puts them under `env`.
 
 To read a file with variable assignments, use the `env` format. For example,
 make the file with `env > /tmp/file.env`.
-
-[Loading data as a context subtree]: #loading-data-as-a-context-subtree
-[Jinja2 docs]: https://jinja.palletsprojects.com/en/stable/api/#undefined-types
-[Advanced customization]: #advanced-customization
 
 ## Extras
 
@@ -258,7 +279,7 @@ How jj2 compares with other Jinja2 command-line tools, as of December 2026:
 | Data under a key | `web=nginx.json` | — | — | — |
 | Environment variables | as data: `:ENV`, `env=:ENV`; `env()` | `environ()` | `env()`, `--import-env` | `env()`, `--import-env` |
 | Values on the command line | planned: [\#9] | `-D key=value` | — | — |
-| Template search paths | planned: [\#12] | `-I DIR` | — | — |
+| Template search paths | `-T DIR` | `-I DIR` | — | — |
 | Custom filters and tests | Python files | Python modules (`-F`), extensions (`-e`) | Python files, plugins | Python files |
 | Customization | `--customize` hooks | Jinja2 options as flags | `--customize` hooks, plugins | `--customize` hooks |
 | Dependency file for make | planned: [\#10] | — | — | — |
@@ -278,7 +299,6 @@ do something that you need, [open an issue].
 [5]: https://pypi.org/project/jinjanator/
 [squashed]: #context-squashing
 [\#9]: https://github.com/m000/jj2/issues/9
-[\#12]: https://github.com/m000/jj2/issues/12
 [\#10]: https://github.com/m000/jj2/issues/10
 [\#18]: https://github.com/m000/jj2/issues/18
 [milestones]: https://github.com/m000/jj2/milestones
