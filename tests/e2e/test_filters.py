@@ -41,7 +41,7 @@ def test_sh_which(render, tmp_path):
     assert render(template, env={'PATH': str(bin_dir)}) == f'{tool}|None'
 
 
-@pytest.mark.parametrize('name', ['docker_link'])
+@pytest.mark.parametrize('name', ['docker_link', 'ifelse', 'onoff', 'yesno'])
 def test_removed_filter(jj2, tmp_path, name):
     """A removed filter is an error, with its name."""
     (tmp_path / 'template.j2').write_text(f'{{{{ value|{name} }}}}')
@@ -49,3 +49,21 @@ def test_removed_filter(jj2, tmp_path, name):
     result = jj2('template.j2', 'data.json')
     assert result.exit_code == EXIT_ERROR
     assert f"No filter named '{name}'" in result.stderr
+
+
+@pytest.mark.parametrize(
+    ('template', 'expected'),
+    cases(
+        true=('{{ 1|ternary }}', 'true'),
+        false=('{{ 0|ternary }}', 'false'),
+        on_off=('{{ 1|ternary("on", "off") }}', 'on'),
+        yes_no=('{{ 0|ternary("yes", "no") }}', 'no'),
+        none=('{{ none|ternary("yes", "no") }}', 'no'),
+        none_value=('{{ none|ternary("yes", "no", "unset") }}', 'unset'),
+        any_value=('{{ [1]|ternary([2], [3]) }}', '[2]'),
+        number_kept=('{{ 1|ternary(5, "auto")|tojson }}', '5'),
+        none_kept=('{{ 0|ternary("x", none)|tojson }}', 'null'),
+    ),
+)
+def test_ternary(render, template, expected):
+    assert render(template) == expected

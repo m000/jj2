@@ -42,6 +42,22 @@ def env(varname, default=None):
     return os.getenv(varname, default)
 
 
+def ternary(value, true_value='true', false_value='false', none_value=None):
+    """Choose a value by the truth of the input, as Ansible's ternary filter does.
+
+    ```jinja2
+    gzip {{ compress|ternary("on", "off") }};
+    enabled = {{ feature|ternary }}
+    ```
+
+    Without arguments, gives `true` or `false`. With `none_value`, a `None` input gives
+    `none_value` instead of `false_value`.
+    """
+    if value is None and none_value is not None:
+        return none_value
+    return true_value if value else false_value
+
+
 def align_suffix(text, delim, column=None, spaces_after_delim=1):
     """Align the suffixes of lines in text, starting from the specified delim.
 
@@ -116,9 +132,7 @@ EXTRA_FILTERS = {
     'sh_realpath': os.path.realpath,
     'sh_opt': sh_opt,
     'sh_optq': sh_optq,
-    'ifelse': lambda t, truev, falsev: truev if t else falsev,
-    'onoff': lambda t: 'on' if t else 'off',
-    'yesno': lambda t: 'yes' if t else 'no',
+    'ternary': ternary,
     'env': env,
     'align_suffix': align_suffix,
     'ctxlookup': ctxlookup,

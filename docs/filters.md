@@ -1,5 +1,25 @@
 ## Filters
 
+### `ternary(true_value='true', false_value='false', none_value=None)`
+
+Choose a value by the truth of the input, as Ansible's `ternary` filter does.
+
+``` jinja2
+gzip {{ compress | ternary("on", "off") }};
+PermitRootLogin {{ allow_root | ternary("yes", "no") }}
+enabled = {{ feature | ternary }}
+log_level = {{ debug | ternary(7, 3) }}
+worker_processes {{ big_host | ternary(8, "auto") }};
+"retries": {{ flaky | ternary(5, 0) | tojson }}
+```
+
+The two values can have any type, also mixed: numbers, strings, lists, `none`.
+They keep their type, which matters with `tojson`: `retries` above gives `5`,
+not `"5"`. The input can be any value; `0`, an empty string and an empty list
+count as false. Without arguments, it gives `true` or `false`. With
+`none_value`, a `None` input gives `none_value` instead of `false_value`. An
+inline condition does the same: `{{ "on" if compress else "off" }}`.
+
 ### `env(varname, default=None)`
 
 Use an environment variable's value inside your template.
