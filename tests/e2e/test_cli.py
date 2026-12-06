@@ -73,3 +73,26 @@ def test_exit_codes(jj2, args, exit_code, stream, text):
     result = jj2(*args)
     assert result.exit_code == exit_code
     assert text in getattr(result, stream)
+
+
+@pytest.mark.parametrize(
+    ('specs', 'stdin'),
+    cases(
+        json=([':json', ':json'], '{"a": 1}'),
+        yaml=([':yaml', ':yaml'], 'a: 1\n'),
+        dash_and_dest=(['--', '-:json', 'web=-:json'], '{"a": 1}'),
+    ),
+)
+def test_stdin_only_once(jj2, tmp_path, specs, stdin):
+    """stdin can be read once: a second data spec would get no data."""
+    (tmp_path / 'template.j2').write_text('{{ a }}')
+    result = jj2('template.j2', *specs, stdin=stdin)
+    assert result.exit_code == EXIT_USAGE
+    assert 'stdin (-) can be used only once' in result.stderr
+
+
+def test_stdin_with_environment(jj2, tmp_path):
+    """The ENV format does not read stdin, so it can come with a stdin spec."""
+    (tmp_path / 'template.j2').write_text('{{ a }} {{ env.X }}')
+    result = jj2('template.j2', ':json', 'env=:ENV', stdin='{"a": 1}', env={'X': 'x'})
+    assert result.stdout == '1 x'

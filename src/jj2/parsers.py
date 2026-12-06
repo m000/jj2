@@ -100,6 +100,11 @@ class InputData:
     def __repr__(self):
         return f'{type(self).__name__}({self.source}, {self._fmt}, {self._ctx_dst})'
 
+    @property
+    def reads_stdin(self):
+        """True when the data comes from stdin."""
+        return self._iostr is not None and not isinstance(self._iostr, Path)
+
     def parse(self, ignore_missing=False, fallback_format='ini'):
         """Reads and parses the data of the object.
         If ignore_missing is set, missing files will produce and empty dict.

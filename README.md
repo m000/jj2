@@ -141,7 +141,8 @@ as a *data spec*:
 
     [dest=]path[:format]
 
-- `path`: the data file. For stdin, use `-` or no path.
+- `path`: the data file. For stdin, use `-` or no path. Only one data spec can
+  read stdin.
 - `format`: the format of the data. It replaces the format of the file
   extension. For example: `settings.cfg:ini`.
 - `dest`: the *context destination*. This is a key or a dotted key path. jj2

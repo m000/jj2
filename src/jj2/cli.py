@@ -146,6 +146,10 @@ def render_command(argv):
     )
 
     args = parser.parse_args(argv[1:])
+    # NB: stdin can be read only once. A second data spec would read an empty stream,
+    #   which gives a confusing error, or for YAML, no data and no error.
+    if sum(d.reads_stdin for d in args.data) > 1:
+        parser.error('stdin (-) can be used only once')
     logging.basicConfig(format=LOGFORMAT, level=LOGLEVELS[min(args.verbose, len(LOGLEVELS) - 1)])
     logging.debug('PARSED_ARGS render_command: %s', args)
 
