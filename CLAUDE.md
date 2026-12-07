@@ -107,6 +107,20 @@ whitespace hooks (`trailing-whitespace`, `end-of-file-fixer`), and ruff's safe f
 (`ruff check --fix`, without `--unsafe-fixes`). `git blame` then shows who wrote each line
 before. Do not list commits with unsafe or manual fixes.
 
+## Issues
+
+- Close an issue when the work on it is committed on `master-next`, and set its milestone
+  to the next release (create the milestone if needed). Comment on the issue first: what
+  was done, where it differs from the proposal and why, and the release it ships in. Name
+  commits by their subject, not their hash: `master-next` may be rewritten.
+- Add `Fixes #N` to the commit anyway. It links the issue to the commit, and it closes the
+  issue at the release if it is still open.
+- When only part of an issue is worth doing, retitle it to what was done, and list in the
+  comment what was dropped and why. Close an issue that is not done at all as not planned,
+  with the reason.
+- Version milestones such as `0.7.x` collect the planned work for a release line. At a
+  release, close the release's milestone.
+
 ## Code style
 
 ruff checks and formats the code (`make check`). Install the git hooks once with
