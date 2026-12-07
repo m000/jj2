@@ -116,6 +116,13 @@ ruff checks and formats the code (`make check`). Install the git hooks once with
 - Import rarely used helper modules whole, and name them at the call site:
   `import itertools`, then `itertools.chain(...)`; the same for `functools`. Import common
   names directly: `from pathlib import Path`, `from dataclasses import dataclass`.
+- Mind the startup cost of module-level imports: every run pays for them, and some tools
+  run jj2 once for each template. Import a module that is slow to import and needed only
+  by some runs (a data format, an option) in the function that needs it, with
+  `# noqa: PLC0415` and an `NB:` comment that gives the cost, as `parsers.py` does for
+  `yaml` and `dotenv`. Measure with `python -X importtime -m jj2 ...`. In review, a new
+  module-level import of a third-party package, or of a slow standard library module such
+  as `importlib.metadata`, needs a reason.
 - Prefer `match` to chains of `if`/`elif` or nested `if`s where possible. When the cases do
   not cover all values, end with a catch-all case that raises `NotImplementedError`, marked
   `# pragma: nocover` so that coverage does not count it (one word, so it is easy to grep):
