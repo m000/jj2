@@ -10,8 +10,6 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
-import yaml
-
 from .context import nest
 from .defaults import CONTEXT_FORMATS
 from .errors import JJ2Error
@@ -151,15 +149,12 @@ class InputData:
         """Parses the text in the given format. Errors name the source."""
         try:
             return getattr(self, f'_parse_{fmt}')(text)
-        except yaml.MarkedYAMLError as e:
-            # NB: PyYAML's message spans several lines, with the faulty line and a
-            #   ^ under the error. Its fields give the same in one line.
-            where = self.source
-            if (mark := e.problem_mark) is not None:
-                where += f':{mark.line + 1}:{mark.column + 1}'
-            raise JJ2Error(f'{where}: {e.problem}') from e
-        except (ValueError, configparser.Error, yaml.YAMLError) as e:
-            raise JJ2Error(f'{self.source}: {" ".join(str(e).split())}') from e
+        except (ValueError, configparser.Error) as e:
+            raise self._error(e) from e
+
+    def _error(self, e):
+        """The error for e, in one line, with the source."""
+        return JJ2Error(f'{self.source}: {" ".join(str(e).split())}')
 
     def _parse_ENV(self, _text):
         """Loads data from shell environment."""
@@ -195,4 +190,18 @@ class InputData:
         return json.loads(text)
 
     def _parse_yaml(self, text):
-        return yaml.safe_load(text)
+        # NB: Imported here, so that only runs that read YAML data pay for the
+        #   import (about 8 ms).
+        import yaml  # noqa: PLC0415
+
+        try:
+            return yaml.safe_load(text)
+        except yaml.MarkedYAMLError as e:
+            # NB: PyYAML's message spans several lines, with the faulty line and a
+            #   ^ under the error. Its fields give the same in one line.
+            where = self.source
+            if (mark := e.problem_mark) is not None:
+                where += f':{mark.line + 1}:{mark.column + 1}'
+            raise JJ2Error(f'{where}: {e.problem}') from e
+        except yaml.YAMLError as e:
+            raise self._error(e) from e

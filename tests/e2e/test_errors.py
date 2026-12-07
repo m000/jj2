@@ -20,6 +20,7 @@ def files(tmp_path):
     (tmp_path / 'ok.json').write_text('{"name": "x"}')
     (tmp_path / 'bad.json').write_text('{"name": "x",}')
     (tmp_path / 'bad.yaml').write_text('name: [x\n')
+    (tmp_path / 'control.yaml').write_text('name: \x01\n')
     (tmp_path / 'bad.ini').write_text('[server\nport = 1\n')
     (tmp_path / 'list.json').write_text('[1, 2]')
     (tmp_path / 'binary.json').write_bytes(b'\xff\xfe')
@@ -40,6 +41,10 @@ def files(tmp_path):
         bad_yaml=(
             ['ok.j2', 'bad.yaml'],
             "bad.yaml:2:1: expected ',' or ']', but got '<stream end>'",
+        ),
+        yaml_control_character=(
+            ['ok.j2', 'control.yaml'],
+            'control.yaml: unacceptable character #x0001: special characters are not allowed',
         ),
         bad_ini=(
             ['ok.j2', 'bad.ini:ini'],
